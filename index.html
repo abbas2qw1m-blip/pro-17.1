@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>AT || PRO-17 | Modern Portfolio</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    :root {
+      --primary: #5E3BEE;
+      --primary-dark: #4a2eb8;
+      --secondary: #E62872;
+      --dark-text: #1C1E53;
+      --light-bg: #F5FCFF;
+      --white: #ffffff;
+      --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* ========== SCROLLBAR STYLING ========== */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #efefef;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      border-radius: 9px;
+      background: var(--primary);
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+      background: #4a2eb8;
+    }
+
+    /* ========== HEADER / NAVBAR ========== */
+    .hed {
+      z-index: 1000;
+      padding: 10px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: fixed;
+      width: 100%;
+      height: 85px;
+      background-color: var(--white);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      transition: background 0.3s ease, backdrop-filter 0.3s, box-shadow 0.2s;
+      top: 0;
+      left: 0;
+    }
+
+    .logo img {
+      height: 48px;
+      width: auto;
+      display: block;
+    }
+
+    /* desktop navigation */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .nav ul {
+      display: flex;
+      list-style: none;
+      gap: 32px;
+    }
+
+    .nav ul li a {
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 17px;
+      color: var(--dark-text);
+      padding-bottom: 6px;
+      border-bottom: 2px solid transparent;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .nav ul li a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .nav ul li a:hover::after {
+      width: 100%;
+    }
+
+    .nav ul li a:hover {
+      color: var(--primary);
+    }
+
+    .hed-btn {
+      background: transparent;
+      border: 2px solid var(--primary);
+      padding: 10px 28px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--primary);
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .hed-btn:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    /* ========== HAMBURGER (only mobile) ========== */
+    #hamBar {
+      cursor: pointer;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      z-index: 1100;
+      background: none;
+      border: none;
+      padding: 8px;
+    }
+
+    #hamBar span {
+      display: block;
+      width: 28px;
+      height: 3px;
+      background-color: var(--primary);
+      border-radius: 4px;
+      transition: transform 0.35s ease, opacity 0.25s ease;
+      transform-origin: center;
+    }
+
+    /* X animation */
+    #hamBar.open span:nth-child(1) {
+      transform: translateY(9px) rotate(45deg);
+    }
+
+    #hamBar.open span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+
+    #hamBar.open span:nth-child(3) {
+      transform: translateY(-9px) rotate(-45deg);
+    }
+
+    /* overlay shadow */
+    .shadow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(3px);
+      z-index: 900;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s;
+    }
+
+    .shadow.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ========== HOME SECTION ========== */
+    .home {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 130px 60px 80px 60px;
+      background: linear-gradient(135deg, #ffffff 0%, #faf9ff 100%);
+      flex-wrap: wrap;
+      gap: 30px;
+    }
+
+    .txt {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .txt h6 {
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: var(--primary);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .txt h2 {
+      font-size: 52px;
+      font-weight: 700;
+      color: var(--dark-text);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .txt h2 span {
+      color: var(--primary);
+    }
+
+    .txt h5 {
+      margin-top: 20px;
+      width: 85%;
+      font-weight: 400;
+      color: #4b4e6e;
+      line-height: 1.6;
+    }
+
+    .home-btn {
+      margin-top: 35px;
+      padding: 14px 32px;
+      background: var(--primary);
+      border: none;
+      color: white;
+      font-weight: 600;
+      font-size: 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 8px 18px rgba(94, 59, 238, 0.25);
+    }
+
+    .home-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-3px);
+    }
+
+    .home img {
+      max-width: 450px;
+      width: 100%;
+      height: auto;
+    }
+
+    /* ========== ABOUT SECTION ========== */
+    .about {
+      padding: 60px 40px 80px 40px;
+      background: var(--white);
+    }
+
+    .divOne {
+      margin-bottom: 40px;
+      text-align: left;
+      padding-left: 20px;
+    }
+
+    .divOne h3 {
+      color: var(--primary);
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+
+    .divOne h2 {
+      font-size: 48px;
+      color: var(--dark-text);
+      text-transform: capitalize;
+    }
+
+    .divTwo {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 28px;
+      margin-bottom: 80px;
+    }
+
+    .divTwo .cardOne {
+      background: var(--light-bg);
+      padding: 28px 20px;
+      width: 270px;
+      border-radius: 24px;
+      transition: var(--transition);
+      border: 1px solid rgba(94, 59, 238, 0.1);
+    }
+
+    .divTwo .cardOne:hover {
+      transform: translateY(-8px);
+      border-bottom: 3px solid var(--primary);
+      box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.08);
+    }
+
+    .cardOne img {
+      background: white;
+      padding: 12px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+
+    .cardOne h2 {
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .cardOne h5 {
+      font-weight: 400;
+      color: #3b3e5c;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    /* divThree */
+    .divThree {
+      display: flex;
+      align-items: center;
+      gap: 50px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .divThree img {
+      width: 40%;
+      max-width: 380px;
+      border-radius: 32px;
+    }
+
+    .txtOne {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .txtOne h6 {
+      color: var(--primary);
+      font-size: 16px;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    .txtOne h2 {
+      font-size: 42px;
+      margin-bottom: 24px;
+      color: var(--dark-text);
+    }
+
+    .txtOne h5 {
+      font-weight: 400;
+      line-height: 1.7;
+      color: #2c2f4e;
+      margin-bottom: 16px;
+    }
+
+    /* ========== PORTFOLIO SECTION ========== */
+    .portfolio {
+      padding: 40px 40px 80px;
+      background: #fefefe;
+    }
+
+    .div-hed {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 50px;
+    }
+
+    .txts h6 {
+      color: var(--primary);
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+
+    .txts h3 {
+      font-size: 48px;
+      color: var(--dark-text);
+    }
+
+    .por-btn {
+      background: var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 40px;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .por-btn:hover {
+      background: #c01f60;
+      transform: scale(1.02);
+    }
+
+    .divCards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 40px;
+    }
+
+    .divCards .cardOne {
+      background: white;
+      border-radius: 28px;
+      overflow: hidden;
+      width: 350px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+      transition: 0.3s;
+    }
+
+    .divCards .cardOne:hover {
+      transform: translateY(-12px);
+    }
+
+    .cardOneImg {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+    }
+
+    .content {
+      padding: 24px 20px;
+    }
+
+    .content h3 {
+      font-size: 26px;
+      margin-bottom: 12px;
+    }
+
+    .content h2 {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.5;
+      color: #4a4e74;
+      margin-bottom: 20px;
+    }
+
+    .content a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      color: var(--primary);
+      border-bottom: 1.5px solid var(--primary);
+      width: fit-content;
+      transition: gap 0.2s;
+    }
+
+    .content a:hover {
+      gap: 12px;
+    }
+
+    /* ========== FOOTER ========== */
+    .footer {
+      background: var(--light-bg);
+      margin: 30px 50px 30px 50px;
+      border-radius: 40px;
+      padding: 40px 40px 20px;
+    }
+
+    .navFooter {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .navFooter nav ul {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .navFooter nav ul li a {
+      text-decoration: none;
+      color: var(--dark-text);
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .navFooter nav ul li a:hover {
+      color: var(--primary);
+    }
+
+    .cdnIcons {
+      display: flex;
+      gap: 20px;
+    }
+
+    .cdnIcons i {
+      font-size: 26px;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #1C1E53;
+    }
+
+    .cdnIcons i:hover {
+      color: var(--primary);
+      transform: translateY(-3px);
+    }
+
+    hr {
+      border: none;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.1);
+      margin: 20px 0;
+    }
+
+    .contentFooter {
+      text-align: center;
+      font-size: 14px;
+      color: #5a5e7e;
+    }
+
+    /* ========== RESPONSIVE (MOBILE FIRST + HAMBURGER) ========== */
+    @media screen and (max-width: 1024px) {
+      .home {
+        padding: 120px 30px 60px;
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .txt h5 {
+        width: 100%;
+      }
+
+      .txt {
+        text-align: center;
+      }
+
+      .home-btn {
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+
+    @media screen and (max-width: 880px) {
+
+      .hed .nav {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 75%;
+        max-width: 340px;
+        height: 100vh;
+        background: linear-gradient(145deg, #ffffff, #f8f5ff);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 48px;
+        box-shadow: 12px 0 40px rgba(0, 0, 0, 0.2);
+        transition: left 0.4s ease-in-out;
+        z-index: 1050;
+        border-radius: 0 32px 32px 0;
+        left: -100%;
+        opacity: 1;
+        visibility: visible;
+        backdrop-filter: blur(0px);
+      }
+
+      .hed .nav.active {
+        left: 0;
+      }
+
+      .hed .nav ul {
+        flex-direction: column;
+        gap: 40px;
+        margin-top: 40px;
+      }
+
+      .hed .nav ul li a {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--dark-text);
+      }
+
+      .hed .nav ul li a:hover {
+        color: var(--primary);
+      }
+
+      .hed .nav .hed-btn {
+        width: 80%;
+        font-size: 20px;
+        padding: 14px;
+        margin: 0 auto;
+      }
+
+      #hamBar {
+        display: flex;
+      }
+
+      .shadow {
+        display: block;
+      }
+
+      .divOne h2 {
+        font-size: 36px;
+      }
+
+      .divThree {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .divThree img {
+        width: 70%;
+      }
+
+      .txtOne {
+        text-align: center;
+      }
+
+      .portfolio .div-hed {
+        flex-direction: column;
+        align-items: start;
+        gap: 20px;
+      }
+
+      .footer {
+        margin: 20px;
+      }
+    }
+
+    @media screen and (max-width: 650px) {
+      .txt h2 {
+        font-size: 38px;
+      }
+
+      .divOne h2 {
+        font-size: 32px;
+      }
+
+      .por-btn span {
+        font-size: 14px;
+      }
+
+      .navFooter {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .cdnIcons {
+        justify-content: center;
+      }
+
+      .navFooter nav ul {
+        justify-content: center;
+      }
+    }
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    section {
+      animation: fadeUp 0.8s ease forwards;
+    }
+    .nav ul li a.active-link {
+      color: var(--primary) !important;
+      border-bottom: 2px solid var(--primary);
+    }
+  </style>
+</head>
+
+<body>
+  <header class="hed">
+    <span class="logo"><img src="logo.svg" alt="logo" onerror="this.src='https://placehold.co/120x40?text=Logo'"></span>
+    <div id="hamBar">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <nav class="nav">
+      <ul>
+        <li><a href="#home" data-nav="home">Home</a></li>
+        <li><a href="#about" data-nav="about">About</a></li>
+        <li><a href="#portfolio" data-nav="portfolio">Portfolio</a></li>
+      </ul>
+      <button class="hed-btn">Contact</button>
+    </nav>
+    <div class="shadow"></div>
+  </header>
+
+  <main>
+    <section class="home" id="home">
+      <div class="txt">
+        <h6>Hey, I am John</h6>
+        <h2>I create <span>product design</span></h2>
+        <h2>and brand experience</h2>
+        <h5>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum
+          tristique.</h5>
+        <button class="home-btn">Get In Touch</button>
+      </div>
+      <img src="hero.svg" alt="hero" height="550px" onerror="this.src='https://placehold.co/500x500?text=Hero+Image'">
+    </section>
+
+    <section class="about" id="about">
+      <div class="divOne">
+        <h3>my skills</h3>
+        <h2>my expertise</h2>
+      </div>
+      <div class="divTwo">
+        <div class="cardOne">
+          <img src="icon1.svg" alt="iconOne" onerror="this.src='https://placehold.co/50x50?text=🔹'">
+          <h2>Strategy & Direction</h2>
+          <h5>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum
+            tristique.</h5>
+        </div>
+        <div class="cardOne">
+          <img src="icon2.svg" alt="iconOne" onerror="this.src='https://placehold.co/50x50?text=🔸'">
+          <h2>Branding & Logo</h2>
+          <h5>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum
+            tristique.</h5>
+        </div>
+        <div class="cardOne">
+          <img src="icon3.svg" alt="iconOne" onerror="this.src='https://placehold.co/50x50?text=🎨'">
+          <h2>UI & UX Design</h2>
+          <h5>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum
+            tristique.</h5>
+        </div>
+        <div class="cardOne">
+          <img src="icon4.svg" alt="iconOne" onerror="this.src='https://placehold.co/50x50?text=⚙️'">
+          <h2>Webflow Development</h2>
+          <h5>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum
+            tristique.</h5>
+        </div>
+      </div>
+      <div class="divThree">
+        <img src="about-img.svg" alt="about" onerror="this.src='https://placehold.co/400x350?text=About+Me'">
+        <div class="txtOne">
+          <h6>about</h6>
+          <h2>about me</h2>
+          <h5>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce varius faucibus massa sollicitudin amet
+            augue. Nibh metus a semper purus mauris duis. Lorem eu neque, tristique quis duis. Nibh scelerisque ac
+            adipiscing velit non nulla in amet pellentesque.</h5>
+          <h5 class="foot">Sit turpis pretium eget maecenas. Vestibulum dolor mattis consectetur eget commodo vitae.
+            Amet pellentesque sit pulvinar lorem mi a, euismod risus r.</h5>
+        </div>
+      </div>
+    </section>
+
+    <section class="portfolio" id="portfolio">
+      <div class="div-hed">
+        <div class="txts">
+          <h6>Recent Projects</h6>
+          <h3>My Portfolio</h3>
+        </div>
+        <button class="por-btn"><img src="icon-btn.svg" alt="icon" style="width:20px;" onerror="this.style.display='none'"><span>Visit My Dribbble</span></button>
+      </div>
+      <div class="divCards">
+        <div class="cardOne">
+          <img class="cardOneImg" src="card-img.svg" alt="project" onerror="this.src='https://placehold.co/400x240?text=Ahuse'">
+          <div class="content">
+            <h3>Ahuse</h3>
+            <h2>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros.</h2>
+            <a href="#"><span>View In Dribbble</span><img src="icon5.svg" alt="arrow" style="width:16px;" onerror="this.style.display='none'"></a>
+          </div>
+        </div>
+        <div class="cardOne">
+          <img class="cardOneImg" src="card-imgTwo.svg" alt="project" onerror="this.src='https://placehold.co/400x240?text=App+Dashboard'">
+          <div class="content">
+            <h3>App Dashboard</h3>
+            <h2>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros.</h2>
+            <a href="#"><span>View In Dribbble</span><img src="icon5.svg" alt="arrow" style="width:16px;" onerror="this.style.display='none'"></a>
+          </div>
+        </div>
+        <div class="cardOne">
+          <img class="cardOneImg" src="card-imgThree.svg" alt="project" onerror="this.src='https://placehold.co/400x240?text=Easy+Rent'">
+          <div class="content">
+            <h3>Easy Rent</h3>
+            <h2>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros.</h2>
+            <a href="#"><span>View In Dribbble</span><img src="icon5.svg" alt="arrow" style="width:16px;" onerror="this.style.display='none'"></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer" id="footer">
+      <div class="navFooter">
+        <span class="logo"><img src="logo.svg" alt="logo" style="height:44px;" onerror="this.src='https://placehold.co/100x40?text=Logo'"></span>
+        <nav>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#portfolio">Portfolio</a></li>
+          </ul>
+        </nav>
+        <div class="cdnIcons">
+          <i class="bi bi-facebook"></i>
+          <i class="bi bi-instagram"></i>
+          <i class="bi bi-twitter"></i>
+        </div>
+      </div>
+      <hr>
+      <div class="contentFooter">
+        <span>made with love by figma to code</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // ========== HAMBURGER MENU FULL FUNCTIONALITY ==========
+    const hamBar = document.getElementById('hamBar');
+    const mobileNav = document.querySelector('.hed .nav');
+    const shadowOverlay = document.querySelector('.shadow');
+    const navLinks = document.querySelectorAll('.nav ul li a');
+    const contactBtn = document.querySelector('.hed .nav .hed-btn');
+
+    // Function to close menu
+    function closeMenu() {
+      mobileNav.classList.remove('active');
+      shadowOverlay.classList.remove('active');
+      hamBar.classList.remove('open');
+      document.body.style.overflow = ''; 
+    }
+
+
+    function openMenu() {
+      mobileNav.classList.add('active');
+      shadowOverlay.classList.add('active');
+      hamBar.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+
+    if (hamBar) {
+      hamBar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (mobileNav.classList.contains('active')) {
+          closeMenu();
+        } else {
+          openMenu();
+        }
+      });
+    }
+
+    if (shadowOverlay) {
+      shadowOverlay.addEventListener('click', closeMenu);
+    }
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        setTimeout(() => {
+          closeMenu();
+        }, 100);
+      });
+    });
+
+    if (contactBtn) {
+      contactBtn.addEventListener('click', () => {
+        setTimeout(() => {
+          closeMenu();
+        }, 100);
+      });
+    }
+
+    // ========== ACTIVE LINK HIGHLIGHT ON SCROLL ==========
+    const sections = document.querySelectorAll('section');
+    const navItems = document.querySelectorAll('.nav ul li a');
+
+    function updateActiveLink() {
+      let current = '';
+      const scrollPosition = window.scrollY + 150;
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.clientHeight;
+        if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navItems.forEach(item => {
+        item.classList.remove('active-link');
+        const href = item.getAttribute('href')?.substring(1);
+        if (href === current) {
+          item.classList.add('active-link');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', updateActiveLink);
+    window.addEventListener('load', updateActiveLink);
+
+    // ========== HEADER STYLE ON SCROLL ==========
+    const header = document.querySelector('.hed');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        header.style.background = 'rgba(255, 255, 255, 0.9)';
+        header.style.backdropFilter = 'blur(12px)';
+        header.style.boxShadow = '0 5px 20px rgba(0,0,0,0.08)';
+      } else {
+        header.style.background = '#ffffff';
+        header.style.backdropFilter = 'none';
+        header.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.05)';
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 880) {
+        if (mobileNav.classList.contains('active')) {
+          closeMenu();
+        }
+      }
+    });
+    shadowOverlay.addEventListener('touchmove', (e) => {
+      if (mobileNav.classList.contains('active')) {
+        e.preventDefault();
+      }
+    });
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const targetId = this.getAttribute('href');
+        if (targetId === "#" || targetId === "") return;
+        const targetElement = document.querySelector(targetId);
+        if (targetElement) {
+          e.preventDefault();
+          targetElement.scrollIntoView({ behavior: 'smooth' });
+          history.pushState(null, null, targetId);
+        }
+        if (window.innerWidth <= 880) {
+          closeMenu();
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
